@@ -2,3 +2,5 @@ spring:
   application:
     name: introducao
     data: valor
+server:
+  port: 8081
