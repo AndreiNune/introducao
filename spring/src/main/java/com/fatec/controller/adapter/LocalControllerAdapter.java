@@ -1,6 +1,6 @@
 package com.fatec.controller.adapter;
 
-import com.fatec.controller.dto.request.LocalResponse;
+import com.fatec.controller.dto.response.LocalResponse;
 import com.fatec.controller.dto.request.LocalRequest;
 import com.fatec.entity.Local;
 
@@ -19,14 +19,14 @@ public class LocalControllerAdapter {
             );
         }
 
-        public static Localresponse castResponse(Local local) {
+        public static LocalResponse castResponse(Local local) {
             return new LocalResponse(
                     local.datahora(),
                     local.temperaturaDia(),
                     local.unidadeTemperaturaDia(),
                     local.vento(),
                     local.unidadeVento()
-            )
+            );
         }
     }
 

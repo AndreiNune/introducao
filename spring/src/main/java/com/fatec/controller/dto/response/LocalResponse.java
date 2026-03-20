@@ -6,8 +6,4 @@ public record LocalResponse(
         String unidadeTemperaturaDia,
         String vento,
         String unidadeVento) {
-
-
-
-
 }

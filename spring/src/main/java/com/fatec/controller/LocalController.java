@@ -1,30 +1,53 @@
 package com.fatec.controller;
 
-
 import com.fatec.controller.dto.request.LocalRequest;
 import com.fatec.controller.dto.response.LocalResponse;
 import com.fatec.controller.adapter.LocalControllerAdapter;
+import com.fatec.controller.dto.response.WeatherResponse;
+import com.fatec.integration.LocalIntegrationImpl;
 import com.fatec.repository.LocalRepository;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import com.fatec.service.ArchiveService;
+import org.springframework.web.bind.annotation.*;
 import com.fatec.entity.Local;
 
 @RestController
+@RequestMapping("/locais")
 public class LocalController {
 
-        public final LocalRepository localRepositoryRepository;
+    private final LocalRepository localRepository;
+    private final LocalIntegrationImpl integration;
+    private final ArchiveService archService; // 👈 FALTAVA ISSO
 
-        public LocalController(LocalRepository LocalRepository) {
-            this.localRepository = localRepository;
-        }
+    public LocalController(LocalRepository localRepository,
+                           LocalIntegrationImpl integration,
+                           ArchiveService archService) {
+        this.localRepository = localRepository;
+        this.integration = integration;
+        this.archService = archService;
+    }
 
-        @PostMapping("/cliente/cadastrar")
-        public LocalResponse salvar(@RequestBody LocalRequest request) {
-            Local local = LocalControllerAdapter.castRequest(request);
-            Local localSalvo = localRepository.salve(local);
-            return LocalControllerAdapter.castResponse(localSalvo);
-        }
+    @PostMapping
+    public LocalResponse salvar(@RequestBody LocalRequest request) {
+        Local local = LocalControllerAdapter.castRequest(request);
+        Local localSalvo = localRepository.save(local); // 👈 ver nota abaixo
+        return LocalControllerAdapter.castResponse(localSalvo);
+    }
 
+    @GetMapping("/clima")
+    public WeatherResponse buscarClima(
+            @RequestParam double lat,
+            @RequestParam double lon
+    ) {
+        WeatherResponse clima = integration.buscarClima(lat, lon);
+
+        archService.salvar(
+                "Tempo Zona: " + clima.getTempoZona() +
+                        " | Data/Hora: " + clima.getTemperatura().getDatahora() +
+                        " | Temperatura: " + clima.getTemperatura().getTemperatura() +
+                        " | Unidade Temp: " + clima.getTemperatura().getUnidadeTemperatura() +
+                        " | Unidade Vento: " + clima.getTemperatura().getUnidadeVento()
+        );
+
+        return clima;
+    }
 }
-
